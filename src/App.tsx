@@ -7,18 +7,19 @@ import { AboutPage } from './components/AboutPage';
 import { SearchProvider, useSearch } from './context/SearchContext';
 
 function AppContent() {
-  const { page } = useSearch();
+  const { page, status } = useSearch();
   const isCenteredPage = page === 'home' || page === 'about';
+  const showSidebar = page === 'search' && status !== 'idle';
 
   return (
     <>
       <div className="background-animation" />
       <Navbar />
-      <div className={`container${isCenteredPage ? ' container--centered' : ''}`}>
+      <div className={`container${isCenteredPage ? ' container--centered' : ''}${page === 'search' ? ' container--search' : ''}`}>
         <div
           className={`main-content${page === 'search' ? ' main-content--search' : ' main-content--no-sidebar'}`}
         >
-          {page === 'search' && <Sidebar />}
+          {showSidebar && <Sidebar />}
           <div
             className={`content-area${page === 'search' ? ' content-area--search' : ' content-area--full'}${isCenteredPage ? ' content-area--centered' : ''}`}
           >

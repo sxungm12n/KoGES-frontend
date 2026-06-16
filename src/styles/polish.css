@@ -211,6 +211,12 @@ body {
   width: 100%;
 }
 
+.container--search {
+  max-width: min(100%, 1680px);
+  padding-left: clamp(20px, 2.5vw, 40px);
+  padding-right: clamp(20px, 2.5vw, 40px);
+}
+
 .main-content {
   gap: 24px;
   align-items: flex-start;
@@ -277,6 +283,11 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+}
+
+.main-content--search:not(:has(.sidebar)) .content-area--search {
+  width: 100%;
+  max-width: 100% !important;
 }
 
 /* ── Sidebar ── */
@@ -582,6 +593,10 @@ body {
   padding: 0 0 24px;
 }
 
+.search-page--landing .search-section {
+  width: 100%;
+}
+
 .search-page--landing .page-header {
   text-align: left;
   margin-bottom: 12px;
@@ -631,12 +646,14 @@ body {
   display: flex;
   gap: 10px;
   align-items: stretch;
+  width: 100%;
 }
 
 .search-input-wrap {
-  flex: 1;
+  flex: 1 1 auto;
   position: relative;
   min-width: 0;
+  width: 100%;
 }
 
 .search-input-icon {
@@ -653,8 +670,8 @@ body {
 .search-query-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 15px 18px 15px 48px;
-  font-size: 1rem;
+  padding: 16px 20px 16px 50px;
+  font-size: 1.05rem;
   font-family: inherit;
   border: 1.5px solid var(--border);
   border-radius: 12px;
