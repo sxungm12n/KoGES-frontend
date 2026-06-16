@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<!-- KoGES 코딩북 검색 UI: 검색창, 필터, 결과 테이블, GPT 추천 검색어 -->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoGESmart 검색 시스템</title>
+    <link rel="icon" type="image/png" href="logo/logo2.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="logo/2.webp" alt="KoGES Logo" class="nav-logo-img">
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="메뉴">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home" class="nav-link active">홈</a></li>
+                <li><a href="#search" class="nav-link">데이터 코드북 검색</a></li>
+                <li><a href="#about" class="nav-link">소개</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h3>필터</h3>
+                    <button id="clearFilters" class="clear-filters-btn">초기화</button>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-label">지역</div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn" data-filter="area" data-value="as" data-active="false">
+                            지역사회(안성/안산)
+                        </button>
+                        <button class="filter-btn" data-filter="area" data-value="nc" data-active="false">
+                            농촌
+                        </button>
+                        <button class="filter-btn" data-filter="area" data-value="ct" data-active="false">
+                            도시
+                        </button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-label">FU 차수</div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn" data-filter="fu" data-value="1" data-active="false">
+                            기반조사
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="2" data-active="false">
+                            1차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="3" data-active="false">
+                            2차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="4" data-active="false">
+                            3차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="5" data-active="false">
+                            4차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="6" data-active="false">
+                            5차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="7" data-active="false">
+                            6차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="8" data-active="false">
+                            7차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="9" data-active="false">
+                            8차
+                        </button>
+                        <button class="filter-btn" data-filter="fu" data-value="10" data-active="false">
+                            9차
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="content-area">
+                <div id="home" class="home-section">
+                    <div class="home-content">
+                        <div class="home-badge">
+                            <span>국가 단위 코호트 프로젝트</span>
+                        </div>
+                        <h1>KoGESmart 검색 시스템</h1>
+                        <p class="home-subtitle">한국인 유전체 역학 조사 사업 데이터 코드북 검색</p>
+                        <p class="home-description">한국인 유전체 역학 조사 사업(Korean Genome and Epidemiology Study, KoGES)은 한국인에게 흔한 만성질환의 <br> 위험요인을 규명하여 맞춤 · 예방의학 구현의 과학적 근거를 마련하고자 수행하는 대표적인 코호트 사업입니다.</p>
+                        <div class="home-features">
+                            <div class="feature-item">
+                                <div class="feature-icon">📊</div>
+                                <div class="feature-text">
+                                    <strong>하이브리드 검색</strong>
+                                    <span>키워드 + 시맨틱 통합</span>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">🔍</div>
+                                <div class="feature-text">
+                                    <strong>정확한 매칭</strong>
+                                    <span>의료 변수명 검색</span>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">⚡</div>
+                                <div class="feature-text">
+                                    <strong>빠른 검색</strong>
+                                    <span>실시간 결과 제공</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="home-actions">
+                            <a href="#search" class="home-btn primary" id="homeSearchBtn">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                데이터 코드북 검색하기
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="search" class="search-page hidden">
+                <div class="search-section">
+                    <div class="search-box">
+                <div class="search-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="의료 변수명을 검색하세요..."
+                    autocomplete="off"
+                >
+                <div class="search-controls">
+                    <div class="custom-select">
+                        <div class="select-trigger" id="limitTrigger">
+                            <span class="select-value" id="limitValue">30개</span>
+                            <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="select-dropdown" id="limitDropdown" style="display: none;">
+                            <div class="select-option" data-value="10">
+                                <span>10개</span>
+                                <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="select-option active" data-value="30">
+                                <span>30개</span>
+                                <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="select-option" data-value="50">
+                                <span>50개</span>
+                                <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="select-option" data-value="100">
+                                <span>100개</span>
+                                <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="custom-multiselect">
+                        <div class="multiselect-trigger" id="tableNameTrigger">
+                            <span class="multiselect-placeholder">테이블명 선택</span>
+                            <span class="multiselect-count" id="tableNameCount" style="display: none;"></span>
+                            <svg class="multiselect-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="multiselect-dropdown" id="tableNameDropdown" style="display: none;">
+                            <div class="multiselect-search">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <input type="text" id="tableNameSearch" placeholder="테이블명 검색...">
+                            </div>
+                            <div class="multiselect-options" id="tableNameOptions">
+                                <!-- 옵션들이 여기에 동적으로 추가됩니다 -->
+                            </div>
+                        </div>
+                    </div>
+                    <button id="searchBtn">
+                        <span>검색</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+                    <div class="weight-controls">
+                        <div class="weight-header">
+                            <div class="weight-header-left">
+                                <span class="weight-title">검색 방식 가중치</span>
+                                <span class="weight-help" title="키워드 검색: 정확한 단어 매칭에 강함&#10;시맨틱 검색: 의미적 유사도 기반 검색">ⓘ</span>
+                            </div>
+                            <label class="recommend-toggle" for="recommendToggle"
+                                   title="결과가 부족할 때 GPT가 대체 검색어를 제안하고 자동으로 병합 검색합니다">
+                                <span class="recommend-toggle-label">GPT 추천 검색어</span>
+                                <input type="checkbox" id="recommendToggle" checked>
+                                <span class="recommend-toggle-switch" aria-hidden="true"></span>
+                            </label>
+                        </div>
+                        <div class="weight-display">
+                            <div class="weight-item">
+                                <div class="weight-item-label">
+                                    <span class="weight-icon">🔤</span>
+                                    <span>키워드 검색</span>
+                                </div>
+                                <span class="weight-percentage" id="keywordWeight">70%</span>
+                            </div>
+                            <div class="weight-item">
+                                <div class="weight-item-label">
+                                    <span class="weight-icon">🧠</span>
+                                    <span>시맨틱 검색</span>
+                                </div>
+                                <span class="weight-percentage" id="semanticWeight">30%</span>
+                            </div>
+                        </div>
+                        <div class="weight-slider-container">
+                            <input type="range" id="weightSlider" min="0" max="100" value="70" step="5">
+                            <div class="weight-slider-labels">
+                                <span>키워드 중심</span>
+                                <span>균형</span>
+                                <span>시맨틱 중심</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="recommendedQueries" class="recommended-queries hidden"></div>
+                </div>
+
+                    <div id="loading" class="loading hidden">
+                        <div class="spinner-wrapper">
+                            <div class="spinner"></div>
+                        </div>
+                        <p>검색 중...</p>
+                    </div>
+
+                    <div id="error" class="error hidden">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                            <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span id="errorMessage"></span>
+                    </div>
+
+                    <div id="results" class="results hidden">
+                        <div class="results-header">
+                            <div class="results-title-section">
+                                <h2 id="resultsTitle"></h2>
+                                <p class="results-subtitle" id="resultsSubtitle"></p>
+                            </div>
+                            <div class="results-meta">
+                                <span id="resultsCount" class="count"></span>
+                                <span id="responseTime" class="response-time"></span>
+                            </div>
+                        </div>
+                        <div id="resultsList" class="results-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>KOGES</h3>
+                    <p>한국인 유전체 역학 조사 사업기반 검색 시스템</p>
+                </div>
+                <div class="footer-section">
+                    <h4>서비스</h4>
+                    <ul>
+                        <li><a href="#search">SMART 검색</a></li>
+                        <li><a href="#about">소개</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>정보</h4>
+                    <ul>
+                        <li><a href="#help">도움말</a></li>
+                        <li><a href="#contact">문의 : tjdalsdk56@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 KoGESmart. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
