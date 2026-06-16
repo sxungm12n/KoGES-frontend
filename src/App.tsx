@@ -7,9 +7,8 @@ import { AboutPage } from './components/AboutPage';
 import { SearchProvider, useSearch } from './context/SearchContext';
 
 function AppContent() {
-  const { page, status } = useSearch();
+  const { page } = useSearch();
   const isCenteredPage = page === 'home' || page === 'about';
-  const showSidebar = page === 'search' && status !== 'idle';
 
   return (
     <>
@@ -19,7 +18,7 @@ function AppContent() {
         <div
           className={`main-content${page === 'search' ? ' main-content--search' : ' main-content--no-sidebar'}`}
         >
-          {showSidebar && <Sidebar />}
+          {page === 'search' && <Sidebar />}
           <div
             className={`content-area${page === 'search' ? ' content-area--search' : ' content-area--full'}${isCenteredPage ? ' content-area--centered' : ''}`}
           >

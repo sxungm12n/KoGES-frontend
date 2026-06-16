@@ -285,11 +285,6 @@ body {
   justify-content: flex-start;
 }
 
-.main-content--search:not(:has(.sidebar)) .content-area--search {
-  width: 100%;
-  max-width: 100% !important;
-}
-
 /* ── Sidebar ── */
 .sidebar {
   width: 260px;
