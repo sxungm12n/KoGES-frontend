@@ -1,5 +1,8 @@
 # KoGES Frontend (Vercel)
 
+GitHub: https://github.com/sxungm12n/KoGESmart  
+API 저장소: https://github.com/sxungm12n/KoGESmart-api
+
 React + Vite UI. 검색 API는 Hugging Face Spaces 백엔드를 호출합니다.
 
 ## 로컬
