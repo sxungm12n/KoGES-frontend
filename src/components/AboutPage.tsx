@@ -21,6 +21,7 @@ export function AboutPage() {
             <li>질의 전처리 (정규화·초성 인덱스)</li>
             <li>BM25 키워드 + bge-m3 시맨틱 하이브리드 recall</li>
             <li>가중합(Weighted) 또는 RRF 융합</li>
+            <li>BGE Cross-Encoder 리랭킹 (평가 최적, 기본 ON)</li>
             <li>선택적 GPT 질의 확장 (폴백)</li>
           </ul>
         </div>
@@ -36,8 +37,8 @@ export function AboutPage() {
         <div className="about-card">
           <h3>평가 성능 (내부 벤치마크)</h3>
           <p>
-            하이브리드 sw=0.9 기준 전체 MRR <strong>0.554</strong>.
-            정상·자연어·오타 유형에서 0.7 이상, 초성·약어는 개선 여지가 있습니다.
+            하이브리드 sw=0.9 + Cross-Encoder 리랭킹이 기본입니다.
+            natural·synonym·english 유형에서 R@1·nDCG가 크게 개선되었습니다.
           </p>
         </div>
         <div className="about-card">
