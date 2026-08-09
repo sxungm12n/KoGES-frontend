@@ -102,7 +102,7 @@ export function SearchBox() {
                   onClick={() => {
                     setLimit(val);
                     setLimitOpen(false);
-                    if (query.trim()) void performSearch(undefined, { limit: val, log: false });
+                    if (query.trim()) void performSearch(undefined, { limit: val, log: 'filter_change' });
                   }}
                 >
                   <span>{val}개</span>

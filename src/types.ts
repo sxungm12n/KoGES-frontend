@@ -39,7 +39,7 @@ export interface SearchResponse {
 }
 
 /** 검색 로그를 남길지 / 어떤 trigger 로 남길지 */
-export type SearchLogMode = 'submit' | 'recommend_click' | false;
+export type SearchLogMode = 'submit' | 'recommend_click' | 'filter_change' | false;
 
 export interface ActiveFilters {
   area: string[];

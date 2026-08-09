@@ -196,8 +196,19 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         filters: activeFilters,
         recommend: recommendEnabled,
       });
-      // 필터 변경 자동재검색은 평가 로그에 남기지 않음
       applySearchResponse(data, true);
+      // 필터 변경 재검색도 스냅샷 기록 (좋아요·평가용). 검색횟수 집계는 submit만.
+      if (!data.error && data.results?.length) {
+        void maybeLogSearch(
+          searchQuery,
+          activeFilters,
+          keywordWeight,
+          limit,
+          recommendEnabled,
+          data,
+          'filter_change',
+        );
+      }
     } catch (err) {
       setStatus('error');
       setErrorMessage(

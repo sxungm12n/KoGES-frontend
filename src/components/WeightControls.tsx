@@ -16,7 +16,7 @@ export function WeightControls() {
   const applyWeight = (val: number) => {
     setKeywordWeight(val);
     if (query.trim()) {
-      void performSearch(undefined, { keywordWeight: val, log: false });
+      void performSearch(undefined, { keywordWeight: val, log: 'filter_change' });
     }
   };
 
