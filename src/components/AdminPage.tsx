@@ -292,11 +292,16 @@ export function AdminPage() {
       {tab === 'likes' && (
         <section className="admin-card">
           <h2>좋아요 ({likes.length})</h2>
+          <p className="admin-sub" style={{ marginBottom: 12 }}>
+            좋아요를 누른 시점의 검색어·필터를 함께 봅니다. (검색 로그와 연결된 경우)
+          </p>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
                 <tr>
                   <th>시간</th>
+                  <th>검색어</th>
+                  <th>필터</th>
                   <th>변수</th>
                   <th>테이블</th>
                   <th>Label</th>
@@ -304,15 +309,27 @@ export function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {likes.map((r) => (
-                  <tr key={String(r.id)}>
-                    <td>{fmtTime(r.created_at as string)}</td>
-                    <td>{String(r.integrated_var_name ?? '')}</td>
-                    <td>{String(r.tablename ?? '')}</td>
-                    <td>{String(r.label ?? '')}</td>
-                    <td className="admin-mono">{String(r.user_id ?? '').slice(0, 8)}</td>
-                  </tr>
-                ))}
+                {likes.map((r) => {
+                  const log = r.search_logs as
+                    | { query?: string; filters?: unknown; triggered_by?: string }
+                    | { query?: string; filters?: unknown; triggered_by?: string }[]
+                    | null
+                    | undefined;
+                  const row = Array.isArray(log) ? log[0] : log;
+                  return (
+                    <tr key={String(r.id)}>
+                      <td>{fmtTime(r.created_at as string)}</td>
+                      <td>{row?.query ? String(row.query) : '—'}</td>
+                      <td>
+                        <JsonCell value={row?.filters ?? null} />
+                      </td>
+                      <td>{String(r.integrated_var_name ?? '')}</td>
+                      <td>{String(r.tablename ?? '')}</td>
+                      <td>{String(r.label ?? '')}</td>
+                      <td className="admin-mono">{String(r.user_id ?? '').slice(0, 8)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

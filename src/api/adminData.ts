@@ -41,7 +41,21 @@ export async function adminFetchLikes() {
   const { data, error } = await supabase
     .from('variable_likes')
     .select(
-      'id, user_id, integrated_var_name, tablename, label, search_log_id, created_at',
+      `
+      id,
+      user_id,
+      integrated_var_name,
+      tablename,
+      label,
+      search_log_id,
+      created_at,
+      search_logs (
+        query,
+        filters,
+        triggered_by,
+        created_at
+      )
+    `,
     )
     .order('created_at', { ascending: false })
     .limit(500);
