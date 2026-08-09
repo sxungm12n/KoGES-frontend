@@ -1,8 +1,10 @@
 import { useSearch } from '../context/SearchContext';
+import { useAuth } from '../context/AuthContext';
 import type { PageId } from '../types';
 
 export function Navbar() {
   const { page, setPage, navOpen, setNavOpen } = useSearch();
+  const { user, profile, signOut, signInWithGoogle, configured, loading } = useAuth();
 
   const go = (target: PageId) => {
     setPage(target);
@@ -46,43 +48,69 @@ export function Navbar() {
             <span />
           </button>
           <ul className={`nav-menu${navOpen ? ' active' : ''}`}>
-          <li>
-            <a
-              href="#home"
-              className={`nav-link${page === 'home' ? ' active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go('home');
-              }}
-            >
-              홈
-            </a>
-          </li>
-          <li>
-            <a
-              href="#search"
-              className={`nav-link${page === 'search' ? ' active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go('search');
-              }}
-            >
-              코드북 검색
-            </a>
-          </li>
-          <li>
-            <a
-              href="#about"
-              className={`nav-link${page === 'about' ? ' active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go('about');
-              }}
-            >
-              소개
-            </a>
-          </li>
-        </ul>
+            <li>
+              <a
+                href="#home"
+                className={`nav-link${page === 'home' ? ' active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('home');
+                }}
+              >
+                홈
+              </a>
+            </li>
+            <li>
+              <a
+                href="#search"
+                className={`nav-link${page === 'search' ? ' active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('search');
+                }}
+              >
+                코드북 검색
+              </a>
+            </li>
+            <li>
+              <a
+                href="#about"
+                className={`nav-link${page === 'about' ? ' active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('about');
+                }}
+              >
+                소개
+              </a>
+            </li>
+            {configured && !loading && (
+              <li className="nav-auth-item">
+                {user ? (
+                  <div className="nav-user">
+                    <span className="nav-user-name" title={user.email ?? ''}>
+                      {profile?.full_name || user.email || '사용자'}
+                    </span>
+                    <button
+                      type="button"
+                      className="nav-auth-btn"
+                      onClick={() => void signOut()}
+                    >
+                      로그아웃
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="nav-auth-btn nav-auth-btn--primary"
+                    onClick={() => void signInWithGoogle()}
+                  >
+                    Google 로그인
+                  </button>
+                )}
+              </li>
+            )}
+          </ul>
         </div>
       </div>
     </nav>

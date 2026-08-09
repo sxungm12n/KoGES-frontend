@@ -2,10 +2,14 @@ import { useState } from 'react';
 import type { GroupedResult } from '../types';
 import { buildCohortInfo, groupResults, resultSemanticConfidence } from '../utils/search';
 import { useSearch } from '../context/SearchContext';
+import { useAuth } from '../context/AuthContext';
+import { displayVarKey, likeVariable, unlikeVariable } from '../api/evalLog';
 
 function ResultItem({ group, index }: { group: GroupedResult; index: number }) {
-  const { filters } = useSearch();
+  const { filters, lastSearchLogId } = useSearch();
+  const { user, likedKeys, setLikedKey } = useAuth();
   const [expanded, setExpanded] = useState(false);
+  const [likeBusy, setLikeBusy] = useState(false);
   const cohorts = buildCohortInfo(group, filters);
 
   const semanticConfidence = Math.max(
@@ -14,6 +18,34 @@ function ResultItem({ group, index }: { group: GroupedResult; index: number }) {
   );
   const similarityDisplay =
     semanticConfidence > 0 ? semanticConfidence.toFixed(3) : null;
+
+  const key = displayVarKey(group.integrated_var_name, group.tablename, group.Label);
+  const liked = likedKeys.has(key);
+
+  const toggleLike = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!user || likeBusy) return;
+    setLikeBusy(true);
+    if (liked) {
+      const res = await unlikeVariable({
+        userId: user.id,
+        integrated_var_name: group.integrated_var_name,
+        tablename: group.tablename,
+        label: group.Label,
+      });
+      if (res.ok) setLikedKey(key, false);
+    } else {
+      const res = await likeVariable({
+        userId: user.id,
+        integrated_var_name: group.integrated_var_name,
+        tablename: group.tablename,
+        label: group.Label,
+        searchLogId: lastSearchLogId,
+      });
+      if (res.ok) setLikedKey(key, true);
+    }
+    setLikeBusy(false);
+  };
 
   return (
     <div
@@ -27,6 +59,18 @@ function ResultItem({ group, index }: { group: GroupedResult; index: number }) {
           <h3>{group.integrated_var_name}</h3>
           {group.tablename && <div className="meta-info">{group.tablename}</div>}
         </div>
+        {user && (
+          <button
+            type="button"
+            className={`result-like-btn${liked ? ' liked' : ''}`}
+            aria-label={liked ? '좋아요 취소' : '좋아요'}
+            aria-pressed={liked}
+            disabled={likeBusy}
+            onClick={(e) => void toggleLike(e)}
+          >
+            {liked ? '♥' : '♡'} 좋아요
+          </button>
+        )}
       </div>
       {group.Label && <p className="description">{group.Label}</p>}
       <div className="cohort-info-section">
@@ -112,7 +156,11 @@ export function SearchResults() {
       )}
       <div className="results-list">
         {grouped.map((group, i) => (
-          <ResultItem key={`${group.integrated_var_name}_${group.tablename}_${i}`} group={group} index={i} />
+          <ResultItem
+            key={`${group.integrated_var_name}_${group.tablename}_${group.Label}_${i}`}
+            group={group}
+            index={i}
+          />
         ))}
       </div>
     </div>
