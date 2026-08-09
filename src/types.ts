@@ -60,7 +60,7 @@ export interface GroupedResult {
   hybrid_score: number;
 }
 
-export type PageId = 'home' | 'search' | 'about';
+export type PageId = 'home' | 'search' | 'about' | 'admin';
 
 export type SearchStatus = 'idle' | 'loading' | 'error' | 'results';
 

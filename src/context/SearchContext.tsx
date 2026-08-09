@@ -118,7 +118,14 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   const setPage = useCallback((p: PageId) => {
     setPageState(p);
-    const hash = p === 'home' ? '#home' : p === 'search' ? '#search' : '#about';
+    const hash =
+      p === 'home'
+        ? '#home'
+        : p === 'search'
+          ? '#search'
+          : p === 'admin'
+            ? '#admin'
+            : '#about';
     window.location.hash = hash;
   }, []);
 
@@ -348,6 +355,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       const hash = window.location.hash || '#home';
       if (hash === '#search') setPageState('search');
       else if (hash === '#about') setPageState('about');
+      else if (hash === '#admin') setPageState('admin');
       else setPageState('home');
     };
     syncHash();

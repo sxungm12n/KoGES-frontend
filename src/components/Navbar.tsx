@@ -1,10 +1,12 @@
 import { useSearch } from '../context/SearchContext';
 import { useAuth } from '../context/AuthContext';
+import { isAdminEmail } from '../api/adminData';
 import type { PageId } from '../types';
 
 export function Navbar() {
   const { page, setPage, navOpen, setNavOpen } = useSearch();
   const { user, profile, signOut, signInWithGoogle, configured, loading } = useAuth();
+  const showAdmin = Boolean(user?.email && isAdminEmail(user.email));
 
   const go = (target: PageId) => {
     setPage(target);
@@ -84,6 +86,20 @@ export function Navbar() {
                 소개
               </a>
             </li>
+            {showAdmin && (
+              <li>
+                <a
+                  href="#admin"
+                  className={`nav-link${page === 'admin' ? ' active' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('admin');
+                  }}
+                >
+                  평가DB
+                </a>
+              </li>
+            )}
             {configured && !loading && (
               <li className="nav-auth-item">
                 {user ? (
