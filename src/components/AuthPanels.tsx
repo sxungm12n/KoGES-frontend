@@ -22,8 +22,10 @@ export function LoginPanel() {
       <div className="auth-panel">
         <h2>평가 로그인 설정 필요</h2>
         <p>
-          <code>VITE_SUPABASE_URL</code> / <code>VITE_SUPABASE_ANON_KEY</code> 를
-          환경변수에 넣어주세요.
+          <code>VITE_SUPABASE_URL</code>은{' '}
+          <code>https://xxxx.supabase.co</code> 까지만 (끝에 <code>/rest/v1</code> 금지),
+          <br />
+          <code>VITE_SUPABASE_ANON_KEY</code>는 anon public 키입니다. 넣은 뒤 Redeploy 하세요.
         </p>
       </div>
     );
