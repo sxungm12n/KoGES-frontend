@@ -9,9 +9,12 @@ import {
   type ReactNode,
 } from 'react';
 import { fetchTableNames, multiSearchApi, searchApi } from '../api/search';
+import { logSearchEvent } from '../api/evalLog';
+import { useAuth } from './AuthContext';
 import type {
   ActiveFilters,
   PageId,
+  SearchLogMode,
   SearchResponse,
   SearchStatus,
 } from '../types';
@@ -39,7 +42,11 @@ interface SearchContextValue {
   results: SearchResponse | null;
   gptRefreshing: boolean;
   recommendedQueries: string[];
-  performSearch: (q?: string, overrides?: { keywordWeight?: number; limit?: string }) => Promise<void>;
+  lastSearchLogId: string | null;
+  performSearch: (
+    q?: string,
+    overrides?: { keywordWeight?: number; limit?: string; log?: SearchLogMode },
+  ) => Promise<void>;
   searchFromRecommendation: (q: string) => Promise<void>;
   navOpen: boolean;
   setNavOpen: (open: boolean) => void;
@@ -50,6 +57,7 @@ const SearchContext = createContext<SearchContextValue | null>(null);
 const EMPTY_FILTERS: ActiveFilters = { area: [], fu: [], tablename: [] };
 
 export function SearchProvider({ children }: { children: ReactNode }) {
+  const { user, profile } = useAuth();
   const [page, setPageState] = useState<PageId>('home');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState('30');
@@ -62,10 +70,45 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [results, setResults] = useState<SearchResponse | null>(null);
   const [gptRefreshing, setGptRefreshing] = useState(false);
   const [recommendedQueries, setRecommendedQueries] = useState<string[]>([]);
+  const [lastSearchLogId, setLastSearchLogId] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const recommendTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userRef = useRef(user);
+  const profileRef = useRef(profile);
+  userRef.current = user;
+  profileRef.current = profile;
 
   const semanticWeight = 100 - keywordWeight;
+
+  const maybeLogSearch = useCallback(
+    async (
+      searchQuery: string,
+      activeFilters: ActiveFilters,
+      kwPct: number,
+      lim: string,
+      rec: boolean,
+      data: SearchResponse,
+      log: SearchLogMode,
+    ) => {
+      if (!log) return;
+      const u = userRef.current;
+      const p = profileRef.current;
+      if (!u || !p?.profile_complete) return;
+      const id = await logSearchEvent({
+        userId: u.id,
+        query: searchQuery,
+        filters: activeFilters,
+        limit: lim,
+        keywordWeight: kwPct / 100,
+        semanticWeight: (100 - kwPct) / 100,
+        recommendEnabled: rec,
+        triggeredBy: log,
+        response: data,
+      });
+      if (id) setLastSearchLogId(id);
+    },
+    [],
+  );
 
   const setKeywordWeight = useCallback((w: number) => {
     const clamped = Math.min(100, Math.max(0, w));
@@ -75,7 +118,14 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   const setPage = useCallback((p: PageId) => {
     setPageState(p);
-    const hash = p === 'home' ? '#home' : p === 'search' ? '#search' : '#about';
+    const hash =
+      p === 'home'
+        ? '#home'
+        : p === 'search'
+          ? '#search'
+          : p === 'admin'
+            ? '#admin'
+            : '#about';
     window.location.hash = hash;
   }, []);
 
@@ -147,6 +197,18 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         recommend: recommendEnabled,
       });
       applySearchResponse(data, true);
+      // 필터 변경 재검색도 스냅샷 기록 (좋아요·평가용). 검색횟수 집계는 submit만.
+      if (!data.error && data.results?.length) {
+        void maybeLogSearch(
+          searchQuery,
+          activeFilters,
+          keywordWeight,
+          limit,
+          recommendEnabled,
+          data,
+          'filter_change',
+        );
+      }
     } catch (err) {
       setStatus('error');
       setErrorMessage(
@@ -231,7 +293,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const performSearch = useCallback(
     async (
       q?: string,
-      overrides?: { keywordWeight?: number; limit?: string },
+      overrides?: { keywordWeight?: number; limit?: string; log?: SearchLogMode },
     ) => {
       const searchQuery = q !== undefined ? q : query;
       if (q !== undefined) setQuery(searchQuery);
@@ -239,6 +301,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
       const kw = overrides?.keywordWeight ?? keywordWeight;
       const lim = overrides?.limit ?? limit;
+      const log: SearchLogMode = overrides?.log === undefined ? 'submit' : overrides.log;
 
       setStatus('loading');
       setErrorMessage('');
@@ -254,6 +317,17 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           recommend: recommendEnabled,
         });
         applySearchResponse(data, true);
+        if (!data.error && data.results?.length) {
+          void maybeLogSearch(
+            searchQuery,
+            filters,
+            kw,
+            lim,
+            recommendEnabled,
+            data,
+            log,
+          );
+        }
       } catch (err) {
         setStatus('error');
         setErrorMessage(
@@ -266,17 +340,17 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       query,
       limit,
       keywordWeight,
-      semanticWeight,
       filters,
       recommendEnabled,
       applySearchResponse,
+      maybeLogSearch,
     ],
   );
 
   const searchFromRecommendation = useCallback(
     async (q: string) => {
       setQuery(q);
-      await performSearch(q);
+      await performSearch(q, { log: 'recommend_click' });
     },
     [performSearch],
   );
@@ -292,6 +366,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       const hash = window.location.hash || '#home';
       if (hash === '#search') setPageState('search');
       else if (hash === '#about') setPageState('about');
+      else if (hash === '#admin') setPageState('admin');
       else setPageState('home');
     };
     syncHash();
@@ -327,6 +402,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       results,
       gptRefreshing,
       recommendedQueries,
+      lastSearchLogId,
       performSearch,
       searchFromRecommendation,
       navOpen,
@@ -351,6 +427,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       results,
       gptRefreshing,
       recommendedQueries,
+      lastSearchLogId,
       performSearch,
       searchFromRecommendation,
       navOpen,

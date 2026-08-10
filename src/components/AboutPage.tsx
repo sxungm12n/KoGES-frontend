@@ -21,7 +21,7 @@ export function AboutPage() {
             <li>질의 전처리 (정규화·초성 인덱스)</li>
             <li>BM25 키워드 + bge-m3 시맨틱 하이브리드 recall</li>
             <li>가중합(Weighted) 또는 RRF 융합</li>
-            <li>BGE Cross-Encoder 리랭킹 (평가 최적, 기본 ON)</li>
+            <li>BGE Cross-Encoder 리랭킹 (기본 ON, 초성 복원 질의는 자동 스킵)</li>
             <li>선택적 GPT 질의 확장 (폴백)</li>
           </ul>
         </div>
@@ -37,8 +37,9 @@ export function AboutPage() {
         <div className="about-card">
           <h3>평가 성능 (내부 벤치마크)</h3>
           <p>
-            하이브리드 sw=0.9 + Cross-Encoder 리랭킹이 기본입니다.
-            natural·synonym·english 유형에서 R@1·nDCG가 크게 개선되었습니다.
+            Ctrl+F 대비 typo·동의어·자연어에서 Recall@10이 크게 향상됩니다.
+            초성 복원(+0.62)과 Cross-Encoder 리랭크(자연어·동의어↑, 초성↓→자동 스킵)를
+            분리 평가했습니다.
           </p>
         </div>
         <div className="about-card">
