@@ -16,8 +16,7 @@ function ResultItem({ group, index }: { group: GroupedResult; index: number }) {
     0,
     ...group.items.map((item) => resultSemanticConfidence(item)),
   );
-  const similarityDisplay =
-    semanticConfidence > 0 ? semanticConfidence.toFixed(3) : null;
+  const similarityDisplay = semanticConfidence > 0 ? semanticConfidence.toFixed(3) : null;
 
   const key = displayVarKey(group.integrated_var_name, group.tablename, group.Label);
   const liked = likedKeys.has(key);
@@ -47,17 +46,36 @@ function ResultItem({ group, index }: { group: GroupedResult; index: number }) {
     setLikeBusy(false);
   };
 
+  const hasDetails = Boolean(
+    group.Variable || group.Variable_design || group.Type || similarityDisplay,
+  );
+  const toggle = () => {
+    if (hasDetails) setExpanded((v) => !v);
+  };
+
   return (
-    <div
-      className={`result-item${expanded ? ' expanded' : ''}`}
-      style={{ animationDelay: `${index * 0.05}s` }}
-      onClick={() => setExpanded(!expanded)}
+    <article
+      className={`result-item${expanded ? ' expanded' : ''}${hasDetails ? ' result-item--expandable' : ''}`}
+      style={{ animationDelay: `${Math.min(index, 12) * 0.03}s` }}
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          toggle();
+        }
+      }}
+      role={hasDetails ? 'button' : undefined}
+      tabIndex={hasDetails ? 0 : undefined}
+      aria-expanded={hasDetails ? expanded : undefined}
     >
       <div className="result-item-header">
-        <span className="result-rank">#{index + 1}</span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h3>{group.integrated_var_name}</h3>
-          {group.tablename && <div className="meta-info">{group.tablename}</div>}
+        <span className="result-rank">{index + 1}</span>
+        <div className="result-main">
+          <h3 className="result-label">{group.Label || group.integrated_var_name}</h3>
+          <div className="result-meta">
+            <code className="result-var">{group.integrated_var_name}</code>
+            {group.tablename && <span className="result-table">{group.tablename}</span>}
+          </div>
         </div>
         {user && (
           <button
@@ -68,56 +86,82 @@ function ResultItem({ group, index }: { group: GroupedResult; index: number }) {
             disabled={likeBusy}
             onClick={(e) => void toggleLike(e)}
           >
-            {liked ? '♥' : '♡'} 좋아요
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.4 1 5 2.9 1.6-1.9 3-2.9 5-2.9 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
+                fill={liked ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>좋아요</span>
           </button>
         )}
+        {hasDetails && (
+          <svg
+            className="result-chevron"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 9l6 6 6-6"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
       </div>
-      {group.Label && <p className="description">{group.Label}</p>}
-      <div className="cohort-info-section">
-        <div className="cohort-info-label">코호트별 / FU 차수 정보</div>
-        <div className="cohort-info-list">
+
+      {cohorts.length > 0 && (
+        <ul className="cohort-chips" aria-label="코호트별 FU 차수">
           {cohorts.map((c) => (
-            <div key={c.key} className="cohort-info-item">
-              <div className="cohort-area">{c.label}</div>
-              <div className="cohort-fu-list">{c.fuLabels.join(', ')}</div>
-            </div>
+            <li key={c.key} className={`cohort-chip cohort-chip--${c.key.toLowerCase()}`}>
+              <span className="cohort-chip-area">{c.label}</span>
+              <span className="cohort-chip-fu">{c.fuLabels.join(' · ')}</span>
+            </li>
           ))}
-        </div>
-      </div>
-      <div className="details-container">
-        {group.tablename && (
-          <div className="detail-row">
-            <span className="detail-label">테이블명:</span>{' '}
-            <span className="detail-value">{group.tablename}</span>
-          </div>
-        )}
-        {group.Variable && (
-          <div className="detail-row">
-            <span className="detail-label">변수명:</span>{' '}
-            <span className="detail-value">{group.Variable}</span>
-          </div>
-        )}
-        {group.Variable_design && (
-          <div className="detail-row">
-            <span className="detail-label">변수 설계:</span>{' '}
-            <span className="detail-value">{group.Variable_design}</span>
-          </div>
-        )}
-        {group.Type && (
-          <div className="detail-row">
-            <span className="detail-label">타입:</span>{' '}
-            <span className="detail-value">{group.Type}</span>
-          </div>
-        )}
-        {similarityDisplay && (
-          <div className="detail-row">
-            <span className="detail-label">시맨틱 유사도:</span>{' '}
-            <span className="detail-value">{similarityDisplay}</span>
-            <span className="detail-hint"> (GPT 병합 기준 0.4)</span>
-          </div>
-        )}
-      </div>
-    </div>
+        </ul>
+      )}
+
+      {hasDetails && expanded && (
+        <dl className="details-grid" onClick={(e) => e.stopPropagation()}>
+          {group.Variable && (
+            <div className="detail-row">
+              <dt>변수명</dt>
+              <dd>
+                <code>{group.Variable}</code>
+              </dd>
+            </div>
+          )}
+          {group.Variable_design && (
+            <div className="detail-row">
+              <dt>변수 설계</dt>
+              <dd>{group.Variable_design}</dd>
+            </div>
+          )}
+          {group.Type && (
+            <div className="detail-row">
+              <dt>타입</dt>
+              <dd>{group.Type}</dd>
+            </div>
+          )}
+          {similarityDisplay && (
+            <div className="detail-row">
+              <dt>시맨틱 유사도</dt>
+              <dd>
+                {similarityDisplay} <span className="detail-hint">(GPT 병합 기준 0.4)</span>
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </article>
   );
 }
 
@@ -127,31 +171,26 @@ export function SearchResults() {
   if (!results?.results?.length) return null;
 
   const grouped = groupResults(results.results, filters);
-  const title = results.query?.trim()
-    ? `"${results.query}" 검색 결과`
-    : '전체 데이터';
+  const title = results.query?.trim() ? `"${results.query}" 검색 결과` : '전체 데이터';
 
   return (
-    <div className="results">
+    <section className="results" aria-live="polite">
       <div className="results-header">
-        <div className="results-title-section">
-          <h2>{title}</h2>
-        </div>
+        <h2>{title}</h2>
         <div className="results-meta">
           <span className="count">
-            {grouped.length}개 (총 {results.results.length}개 항목)
+            변수 {grouped.length}개{' '}
+            <span className="count-sub">· 항목 {results.results.length}개</span>
           </span>
           {results.response_time_ms != null && (
-            <span className="response-time">{results.response_time_ms}ms</span>
+            <span className="response-time">{(results.response_time_ms / 1000).toFixed(2)}초</span>
           )}
         </div>
       </div>
       {gptRefreshing && (
-        <div className="gpt-loading-indicator">
-          <div className="gpt-loading-content">
-            <div className="gpt-spinner" />
-            <span>추천 검색어로 결과 업데이트 중...</span>
-          </div>
+        <div className="gpt-loading-indicator" role="status">
+          <div className="gpt-spinner" />
+          <span>추천 검색어로 결과 업데이트 중…</span>
         </div>
       )}
       <div className="results-list">
@@ -163,6 +202,6 @@ export function SearchResults() {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

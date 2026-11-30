@@ -1,18 +1,36 @@
 import { useSearch } from '../context/SearchContext';
 
+const ICONS = {
+  hybrid: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7h4l8 10h4M4 17h4l2.5-3.1M13.5 10.1 16 7h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  filter: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 5h16l-6 7.5V19l-4-2v-4.5L4 5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  ),
+  spark: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  ),
+};
+
 const FEATURES = [
   {
-    icon: '🔀',
+    icon: ICONS.hybrid,
     title: '하이브리드 검색',
     desc: 'BM25 키워드 + bge-m3 시맨틱을 가중합으로 결합해 정확도와 의미 검색을 동시에 지원합니다.',
   },
   {
-    icon: '🎯',
+    icon: ICONS.filter,
     title: '정확한 매칭',
     desc: '변수명·테이블명·FU 차수·코호트(지역사회·농촌·도시) 필터로 원하는 코드북 항목을 빠르게 찾습니다.',
   },
   {
-    icon: '✨',
+    icon: ICONS.spark,
     title: 'GPT 추천 (선택)',
     desc: '검색이 어려운 질의(초성 등)에 한해 GPT가 대체 검색어를 제안합니다. 토글로 ON/OFF 가능합니다.',
   },
@@ -26,6 +44,7 @@ export function HomePage() {
       <div className="home-hero">
         <div className="home-content">
           <div className="home-badge">
+            <span className="home-badge-dot" aria-hidden="true" />
             <span>국가 단위 코호트 · KoGES</span>
           </div>
           <h1>KoGESmart 검색 시스템</h1>
@@ -57,12 +76,7 @@ export function HomePage() {
             </a>
             <a
               href="#about"
-              className="home-btn"
-              style={{
-                background: 'white',
-                border: '1px solid var(--border)',
-                color: 'var(--text-secondary)',
-              }}
+              className="home-btn secondary"
               onClick={(e) => {
                 e.preventDefault();
                 setPage('about');

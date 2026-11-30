@@ -21,7 +21,6 @@ function AppContent() {
 
   return (
     <>
-      <div className="background-animation" />
       <Navbar />
       <div className={`container${isCenteredPage ? ' container--centered' : ''}${page === 'search' ? ' container--search' : ''}${page === 'admin' ? ' container--admin' : ''}`}>
         <div

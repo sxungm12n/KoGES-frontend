@@ -50,8 +50,7 @@ export function AboutPage() {
           </p>
           <a
             href="#search"
-            className="home-btn primary"
-            style={{ marginTop: 16, display: 'inline-flex' }}
+            className="home-btn primary about-cta"
             onClick={(e) => {
               e.preventDefault();
               setPage('search');
